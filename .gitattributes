@@ -1,0 +1,5 @@
+* text=auto eol=lf
+LICENSE text eol=lf
+# Development tooling, not project source: keep Dockerfiles out of GitHub's language stats.
+Dockerfile linguist-vendored
+*.Dockerfile linguist-vendored

@@ -1,0 +1,13 @@
+# Use from another repository (pre-commit installs this package into its own environment;
+# it has no dependencies):
+#   - repo: <this repository URL>
+#     rev: <tag>
+#     hooks:
+#       - id: dac-check
+- id: dac-check
+  name: dac architecture check
+  description: Fail on new upward imports, unregistered modules and module/package cycles.
+  entry: dac check --files
+  language: python
+  pass_filenames: true
+  types: [python]

@@ -1,0 +1,109 @@
+# Divide and Conquer (`dac`): a command-line tool and a Python library, standard library only.
+# Install it (`python -m pip install .` from a checkout) or run it
+# from a checkout without installing (`bin/dac check`). The import name and the command are
+# both `dac`.
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "divide-and-conquer"
+dynamic = ["version"]
+description = "Plan, move and prove large Python modularisations"
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["refactoring", "software architecture", "modularity", "import graph",
+            "static analysis", "layers", "dependency cycles"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Quality Assurance",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+# Not needed by dac itself: `dac quality` runs the analysed project's own ruff and
+# basedpyright (configured in its [tool.dac.tools]). This extra is a convenience for projects
+# that have neither.
+tools = ["ruff>=0.15", "basedpyright>=1.30"]
+
+[project.scripts]
+dac = "dac.interfaces.cli.main:main"
+
+[tool.hatch.version]
+path = "src/dac/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dac"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/dac", "tests", "bin/dac", "docs", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+# importlib mode: test files in different directories may share a basename, and no test
+# directory is put on sys.path.
+addopts = ["--import-mode=importlib", "-q"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# Correctness first (pyflakes, pycodestyle errors, bugbear, blind except, pylint errors and
+# warnings), then consistency (imports, modern syntax, comprehensions, pytest style, ruff).
+select = ["F", "E", "W", "B", "BLE", "PLE", "PLW", "I", "UP", "C4", "SIM", "PT", "ISC", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["dac"]
+
+# The map page's script and style are JavaScript and CSS held in Python strings; Python's line
+# length rule does not fit them, and wrapping them only to satisfy it hurts readability.
+[tool.ruff.lint.per-file-ignores]
+"src/dac/interfaces/report/map_assets.py" = ["E501"]
+"src/dac/interfaces/report/map_mindmap.py" = ["E501"]
+
+# Type checking: basedpyright (pyright-based). `standard` catches real type errors without
+# demanding annotations on every test helper; the source tree is held to strict settings.
+[tool.basedpyright]
+include = ["src", "tests"]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+executionEnvironments = [{ root = "src" }, { root = "tests", extraPaths = ["src"] }]
+reportMissingTypeStubs = false
+
+
+# dac checks itself (dogfooding). Each inner list is one layer, lowest first; the order
+# inside a layer is the intra-layer order, which is what keeps package cycles at zero.
+[tool.dac]
+root = "src/dac"
+enforce = ["eager", "lazy"]
+exempt = ["", "__main__"]
+package_depth = 2
+baseline = ".dac/baseline.json"
+layers = [
+  ["core", "core.model", "core.plan"],
+  ["kernels", "kernels.graphalgo", "kernels.clustering", "kernels.naming",
+   "kernels.conformance", "kernels.placement"],
+  ["syntax", "syntax.imports", "syntax.strings", "syntax.exports"],
+  ["adapters", "adapters.repo", "adapters.store", "adapters.scan", "adapters.git",
+   "adapters.weight", "adapters.workspace", "adapters.runners"],
+  ["engine.scan", "engine.check", "engine.stats", "engine.plan", "engine", "engine.quality",
+   "engine.naming", "engine.move", "engine.verify"],  ["interfaces", "interfaces.report", "interfaces.mcp", "interfaces.cli", "api"],
+]
+
+# How `dac quality` starts the tools for this project (uv fetches them; nothing is installed
+# globally).
+[tool.dac.tools]
+ruff = ["uvx", "--python", "3.14", "ruff"]
+pyright = ["uv", "run", "--no-project", "--python", "3.14", "--with", "pytest", "--with",
+           "basedpyright", "basedpyright"]

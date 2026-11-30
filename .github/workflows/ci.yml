@@ -1,0 +1,28 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest ruff basedpyright
+      - run: ruff check src tests bin/dac
+      - run: basedpyright
+      - run: python -m pytest
+      - name: dac checks itself
+        run: bin/dac check
+      - name: the built wheel installs and runs
+        run: |
+          python -m pip install build
+          python -m build --outdir dist
+          python -m venv /tmp/wheel-env
+          /tmp/wheel-env/bin/pip install dist/*.whl
+          cd /tmp && /tmp/wheel-env/bin/dac --version
+          /tmp/wheel-env/bin/dac check --project "$GITHUB_WORKSPACE"
+          /tmp/wheel-env/bin/python -I -c "import dac.api; assert dac.api.check('$GITHUB_WORKSPACE').ok"

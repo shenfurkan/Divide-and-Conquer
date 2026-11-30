@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Build and packaging (uv build / python -m build)
+/build/
+/dist/
+*.egg-info/
+.eggs/
+
+# Environments and secrets
+.venv/
+/venv/
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# dac's own cache (a baseline file such as .dac/baseline.json is committed: it is the ratchet)
+.dac/cache/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+*~
+/.idea/
+/.vscode/
+*.swp
+/.claude/settings.local.json
+/.opencode/opencode.local.json
+/.opencode/opencode.local.jsonc
+/.opencode/node_modules/
+
+# Checkout-only reports
+/*.local.md
+
+# Local agent instructions and research notes
+/AGENTS.md
+/DESIGN.md
+/LITERATURE.md
+
+# Third-party study copies: local only, never committed (licences differ).
+/upstream/
